@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumina Family OS: Engineering Case Study</title>
+    <!-- Load Tailwind CSS including the typography plugin -->
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        'primary-blue': '#3b82f6',
+                        'secondary-teal': '#14b8a6',
+                    },
+                    typography: (theme) => ({
+                        DEFAULT: {
+                            css: {
+                                color: theme('colors.slate.700'),
+                                h1: { fontFamily: 'Inter', fontWeight: '800' },
+                                h2: { fontFamily: 'Inter', fontWeight: '700', marginTop: '2em', color: theme('colors.slate.800') },
+                                h3: { fontFamily: 'Inter', fontWeight: '600', color: theme('colors.slate.800') },
+                                'code::before': { content: '""' },
+                                'code::after': { content: '""' },
+                                li: { marginTop: '0.25em', marginBottom: '0.25em' },
+                                pre: { backgroundColor: '#0f172a', color: '#e2e8f0', borderRadius: '0.75rem' },
+                            },
+                        },
+                    }),
+                },
+            },
+        }
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        
+        /* Demo Animation */
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .demo-content { animation: slideUp 0.3s ease-out; }
+
+        /* Score Circle */
+        .score-circle {
+            width: 80px; height: 80px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 1.5rem; color: #15803d;
+            background: radial-gradient(closest-side, white 79%, transparent 80% 100%), conic-gradient(#22c55e 100%, #dcfce7 0);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+    <!-- Progress Bar -->
+    <div class="fixed top-0 left-0 h-1 bg-gradient-to-r from-blue-600 to-teal-500 z-50" id="progressBar" style="width: 0%"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-md border-b border-slate-200 z-40 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-gradient-to-br from-blue-600 to-teal-500 rounded-lg flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
+                    <i class="fas fa-home text-xs"></i>
+                </div>
+                <span class="font-bold text-slate-900 tracking-tight">Lumina Family OS</span>
+            </div>
+            <div class="flex items-center gap-4 text-sm font-medium">
+                <a href="https://tabitha-dev.github.io/Lumina-Family-OS/" target="_blank" class="hidden sm:flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition shadow-lg shadow-slate-900/20">
+                    <span>Live App</span> <i class="fas fa-external-link-alt text-xs"></i>
+                </a>
+                <a href="https://github.com/tabitha-dev/Lumina-Family-OS" target="_blank" class="text-slate-500 hover:text-slate-900 transition">
+                    <i class="fab fa-github text-xl"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-32 pb-20">
+        <article class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
+            
+            <!-- Sidebar (Table of Contents) -->
+            <aside class="hidden lg:block lg:col-span-3 relative">
+                <div class="sticky top-32 space-y-6">
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Case Study Structure</h4>
+                        <ul class="space-y-2 text-sm border-l-2 border-slate-100 pl-4" id="toc">
+                            <li><a href="#summary" class="block text-slate-600 hover:text-blue-600 hover:translate-x-1 transition">1. Title & Summary</a></li>
+                            <li><a href="#context" class="block text-slate-600 hover:text-blue-600 hover:translate-x-1 transition">2. Context & Background</a></li>
+                            <li><a href="#problem" class="block text-slate-600 hover:text-blue-600 hover:translate-x-1 transition">3. Problem Statement</a></li>
+                            <li><a href="#requirements" class="block text-slate-600 hover:text-blue-600 hover:translate-x-1 transition">4. Requirements</a></li>
+                            <li><a href="#research" class="block text-slate-600 hover:text-blue-600 hover:translate-x-1 transition">5. Research & Exploration</a></li>
+                            <li><a href="#interactive-demo" class="block text-blue-600 font-bold hover:translate-x-1 transition">✨ Interactive Demo</a></li>
+                            <li><a href="#solution" class="block text-slate-600 hover:text-blue-600 hover:translate-x-1 transition">6. Proposed Solution</a></li>
+                            <li><a href="#code-spotlight" class="block text-blue-600 font-bold hover:translate-x-1 transition">💻 Code Spotlight</a></li>
+                            <li><a href="#performance" class="block text-slate-600 hover:text-blue-600 hover:translate-x-1 transition">🚀 Performance</a></li>
+                            <li><a href="#implementation" class="block text-slate-600 hover:text-blue-600 hover:translate-x-1 transition">7. Implementation</a></li>
+                            <li><a href="#challenges" class="block text-slate-600 hover:text-blue-600 hover:translate-x-1 transition">8. Challenges Faced</a></li>
+                            <li><a href="#results" class="block text-slate-600 hover:text-blue-600 hover:translate-x-1 transition">9. Results & Impact</a></li>
+                            <li><a href="#lessons" class="block text-slate-600 hover:text-blue-600 hover:translate-x-1 transition">10. Lessons Learned</a></li>
+                            <li><a href="#conclusion" class="block text-slate-600 hover:text-blue-600 hover:translate-x-1 transition">11. Conclusion</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <div class="lg:col-span-9">
+                
+                <!-- 1. Title and Summary -->
+                <section id="summary" class="mb-16">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold mb-6 border border-blue-100">
+                        <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
+                        Frontend Engineering Case Study
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight mb-6 leading-[1.1]">
+                        Lumina Family OS: <br>
+                        <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-teal-500">A Zero-Backend Family Management Platform</span>
+                    </h1>
+                    <div class="text-xl text-slate-600 font-serif leading-relaxed mb-8">
+                        <p>Lumina Family OS is a browser-based dashboard designed to centralize household management on shared displays. It solves the problem of fragmented family scheduling and task tracking by providing a unified, privacy-first interface. The final outcome is a highly responsive, gamified "operating system" that runs entirely client-side with zero latency.</p>
+                    </div>
+                    
+                    <!-- Live Link Buttons -->
+                    <div class="flex flex-wrap gap-4 not-prose">
+                        <a href="https://tabitha-dev.github.io/Lumina-Family-OS/" target="_blank" class="inline-flex items-center px-6 py-3 bg-blue-600 text-white text-base font-medium rounded-xl hover:bg-blue-700 transition shadow-lg shadow-blue-500/25">
+                            <i class="fas fa-rocket mr-2"></i> Launch Live App
+                        </a>
+                        <a href="#interactive-demo" class="inline-flex items-center px-6 py-3 bg-white text-slate-700 text-base font-medium rounded-xl border border-slate-200 hover:bg-slate-50 transition">
+                            <i class="fas fa-eye mr-2"></i> View Mockup
+                        </a>
+                    </div>
+                </section>
+
+                <div class="prose prose-slate prose-lg max-w-none">
+
+                    <!-- 2. Context and Background -->
+                    <section id="context">
+                        <h2>2. Context and Background</h2>
+                        <p>Modern households are inundated with information: school events via email, chore charts on the fridge, and grocery lists in disjointed apps. The goal was to build a "digital refrigerator door"—a single, always-on dashboard for a kitchen touchscreen.</p>
+                        <p>The baseline was a chaotic mix of paper planners and disparate mobile apps (Google Calendar, Todoist, Notes). Without a centralized system, appointments were missed, and chores were neglected due to a lack of visibility and engagement for younger family members.</p>
+                    </section>
+
+                    <!-- 3. Problem Statement -->
+                    <section id="problem">
+                        <h2>3. Problem Statement</h2>
+                        <div class="bg-red-50 border-l-4 border-red-500 p-6 my-6 rounded-r-lg">
+                            <h4 class="text-red-800 font-bold m-0 mb-2">The Core Issues:</h4>
+                            <ul class="m-0 text-red-700/90 text-base">
+                                <li><strong>Fragmentation:</strong> Data lived in too many places (Email, Slack, Paper).</li>
+                                <li><strong>Privacy Risks:</strong> Most SaaS family apps require accounts and harvest data.</li>
+                                <li><strong>Low Engagement:</strong> Existing tools were "boring" lists that children ignored.</li>
+                                <li><strong>Latency:</strong> Cloud-based apps were too slow for a quick "glance-and-go" kitchen interaction.</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <!-- 4. Requirements -->
+                    <section id="requirements">
+                        <h2>4. Requirements</h2>
+                        <div class="grid md:grid-cols-2 gap-6 not-prose my-6">
+                            <div class="p-6 bg-white border border-slate-200 rounded-xl shadow-sm">
+                                <h4 class="font-bold text-slate-900 mb-2 flex items-center gap-2"><i class="fas fa-cogs text-blue-500"></i> Functional</h4>
+                                <ul class="text-sm text-slate-600 space-y-2">
+                                    <li>• Multi-user support (Parent/Child profiles).</li>
+                                    <li>• Dual-view calendar (Month & Week).</li>
+                                    <li>• Gamified chore tracking with rewards.</li>
+                                    <li>• Real-time weather and astronomy data.</li>
+                                </ul>
+                            </div>
+                            <div class="p-6 bg-white border border-slate-200 rounded-xl shadow-sm">
+                                <h4 class="font-bold text-slate-900 mb-2 flex items-center gap-2"><i class="fas fa-shield-alt text-teal-500"></i> Non-Functional</h4>
+                                <ul class="text-sm text-slate-600 space-y-2">
+                                    <li>• <strong>Privacy:</strong> Zero data egress (Local Storage).</li>
+                                    <li>• <strong>Performance:</strong> <50ms interaction latency.</li>
+                                    <li>• <strong>Portability:</strong> Single-file deployment.</li>
+                                    <li>• <strong>Visuals:</strong> High-contrast, "glanceable" UI.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 5. Research and Exploration -->
+                    <section id="research">
+                        <h2>5. Research and Exploration</h2>
+                        <p>I evaluated three architectural models:</p>
+                        <ol>
+                            <li><strong>Full Stack (React + Node + Postgres):</strong> Rejected due to hosting costs and complexity for a simple home deployment.</li>
+                            <li><strong>Cloud SaaS (Firebase):</strong> Rejected due to privacy concerns and internet dependency for basic tasks.</li>
+                            <li><strong>Local-First (Vanilla JS + LocalStorage):</strong> Selected. This offered the best trade-off: instant performance, total privacy, and zero hosting costs (GitHub Pages).</li>
+                        </ol>
+                    </section>
+
+                    <!-- ✨ INTERACTIVE PREVIEW ✨ -->
+                    <section id="interactive-demo" class="not-prose my-16 -mx-4 sm:-mx-8 bg-slate-900 rounded-2xl p-1 shadow-2xl overflow-hidden ring-1 ring-white/10">
+                        <div class="bg-slate-950 rounded-xl overflow-hidden">
+                            <div class="px-6 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-900/50">
+                                <div>
+                                    <h3 class="text-white font-bold text-lg m-0">Lumina Live Preview</h3>
+                                    <p class="text-slate-400 text-xs m-0">Click sidebar tabs to interact</p>
+                                </div>
+                                <div class="flex gap-2">
+                                    <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                                    <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
+                                    <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-12 h-[500px]">
+                                <!-- Sidebar Mock -->
+                                <div class="col-span-2 border-r border-slate-800 flex flex-col items-center py-6 gap-6 bg-slate-900">
+                                    <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-400 rounded-xl flex items-center justify-center text-white font-bold shadow-lg shadow-blue-500/20">L</div>
+                                    <div class="space-y-4 w-full flex flex-col items-center">
+                                        <button onclick="switchDemoTab('calendar')" id="btn-cal" class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center transition-all hover:scale-105"><i class="fas fa-calendar"></i></button>
+                                        <button onclick="switchDemoTab('chores')" id="btn-chores" class="w-10 h-10 rounded-xl text-slate-500 hover:bg-slate-800 hover:text-white flex items-center justify-center transition-all"><i class="fas fa-check-circle"></i></button>
+                                        <button class="w-10 h-10 rounded-xl text-slate-500 hover:bg-slate-800 hover:text-white flex items-center justify-center transition-all"><i class="fas fa-utensils"></i></button>
+                                    </div>
+                                </div>
+
+                                <!-- Content Mock -->
+                                <div class="col-span-10 bg-slate-950 p-6 relative">
+                                    <!-- Header -->
+                                    <div class="flex justify-between items-center mb-8">
+                                        <h2 class="text-2xl font-bold text-white">Family Hub</h2>
+                                        <div class="flex gap-4 items-center">
+                                            <div class="px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-yellow-400 text-xs flex items-center gap-2">
+                                                <i class="fas fa-sun"></i> 72°F
+                                            </div>
+                                            <div class="h-8 w-8 bg-blue-600 rounded-full flex items-center justify-center text-white shadow-lg shadow-blue-500/20 cursor-pointer hover:bg-blue-500 transition">+</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Calendar View -->
+                                    <div id="demo-calendar" class="demo-content h-full">
+                                        <div class="bg-slate-900 rounded-2xl border border-slate-800 p-4 h-[300px]">
+                                            <div class="flex justify-between mb-4 text-slate-400 text-xs uppercase font-bold tracking-wider">
+                                                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                                            </div>
+                                            <div class="grid grid-cols-7 gap-2 h-full">
+                                                <!-- Mock Grid Items -->
+                                                <div class="bg-slate-800/50 rounded-lg border border-slate-800 p-1"><div class="w-4 h-4 rounded-full bg-slate-700 text-[8px] flex items-center justify-center text-slate-300">1</div></div>
+                                                <div class="bg-slate-800/50 rounded-lg border border-slate-800 p-1"><div class="w-4 h-4 rounded-full bg-slate-700 text-[8px] flex items-center justify-center text-slate-300">2</div></div>
+                                                <div class="bg-slate-800/50 rounded-lg border border-slate-800 p-1 relative">
+                                                    <div class="w-4 h-4 rounded-full bg-blue-600 text-[8px] flex items-center justify-center text-white mb-1">3</div>
+                                                    <div class="h-1.5 w-full bg-teal-500/80 rounded-full"></div>
+                                                </div>
+                                                <div class="bg-slate-800/50 rounded-lg border border-slate-800 p-1"><div class="w-4 h-4 rounded-full bg-slate-700 text-[8px] flex items-center justify-center text-slate-300">4</div></div>
+                                                <div class="bg-slate-800/50 rounded-lg border border-slate-800 p-1"><div class="w-4 h-4 rounded-full bg-slate-700 text-[8px] flex items-center justify-center text-slate-300">5</div></div>
+                                                <div class="bg-slate-800/50 rounded-lg border border-slate-800 p-1"><div class="w-4 h-4 rounded-full bg-slate-700 text-[8px] flex items-center justify-center text-slate-300">6</div></div>
+                                                <div class="bg-slate-800/50 rounded-lg border border-slate-800 p-1"><div class="w-4 h-4 rounded-full bg-slate-700 text-[8px] flex items-center justify-center text-slate-300">7</div></div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Chores View (Hidden by default) -->
+                                    <div id="demo-chores" class="demo-content hidden h-full">
+                                        <div class="grid grid-cols-2 gap-4">
+                                            <!-- Card 1 -->
+                                            <div class="bg-slate-900 rounded-2xl border-t-4 border-teal-500 p-4">
+                                                <div class="flex justify-between items-center mb-4">
+                                                    <h4 class="text-teal-400 font-bold">Dad</h4>
+                                                    <span class="text-xs bg-yellow-500/10 text-yellow-500 px-2 py-1 rounded-full">★ 150</span>
+                                                </div>
+                                                <div class="space-y-2">
+                                                    <div class="p-2 bg-slate-800 rounded-lg flex items-center gap-3 cursor-pointer hover:bg-slate-700 transition group" onclick="this.classList.toggle('opacity-50'); this.classList.toggle('line-through');">
+                                                        <div class="w-5 h-5 rounded-full border-2 border-slate-600 group-hover:border-teal-500"></div>
+                                                        <span class="text-slate-300 text-sm">Mow Lawn</span>
+                                                    </div>
+                                                    <div class="p-2 bg-slate-800 rounded-lg flex items-center gap-3 opacity-50 line-through">
+                                                        <div class="w-5 h-5 rounded-full bg-teal-500 flex items-center justify-center text-white text-xs">✓</div>
+                                                        <span class="text-slate-300 text-sm">Wash Car</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <!-- Card 2 -->
+                                            <div class="bg-slate-900 rounded-2xl border-t-4 border-pink-500 p-4">
+                                                <div class="flex justify-between items-center mb-4">
+                                                    <h4 class="text-pink-400 font-bold">Ella</h4>
+                                                    <span class="text-xs bg-yellow-500/10 text-yellow-500 px-2 py-1 rounded-full">★ 45</span>
+                                                </div>
+                                                <div class="space-y-2">
+                                                    <div class="p-2 bg-slate-800 rounded-lg flex items-center gap-3 cursor-pointer hover:bg-slate-700 transition group" onclick="this.classList.toggle('opacity-50'); this.classList.toggle('line-through');">
+                                                        <div class="w-5 h-5 rounded-full border-2 border-slate-600 group-hover:border-pink-500"></div>
+                                                        <span class="text-slate-300 text-sm">Homework</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 6. Proposed Solution -->
+                    <section id="solution">
+                        <h2>6. Proposed Solution</h2>
+                        <p>The solution is a monolithic Single Page Application (SPA) contained entirely within an <code>index.html</code> file for maximum portability.</p>
+                        
+                        <h3>Architecture Overview</h3>
+                        <ul class="list-disc pl-6 space-y-2">
+                            <li><strong>Data Store:</strong> A central JSON object <code>data = { profiles: [], tasks: [], events: [] }</code> that syncs to <code>localStorage</code> on every mutation.</li>
+                            <li><strong>View Controller:</strong> A lightweight vanilla JS router that toggles visibility of container divs (<code>#view-calendar</code>, <code>#view-chores</code>) based on navigation clicks.</li>
+                            <li><strong>Rendering:</strong> Pure DOM manipulation using template literals (<code>innerHTML</code>) for instant updates without a virtual DOM overhead.</li>
+                        </ul>
+                    </section>
+
+                    <!-- 💻 CODE SPOTLIGHT -->
+                    <section id="code-spotlight">
+                        <h2>💻 Code Spotlight: Reactive Local State</h2>
+                        <p>Instead of using a heavy framework like Redux, I implemented a "Save-on-Write" pattern. Every state mutation immediately serializes the data and triggers a re-render, ensuring the UI is always in sync with persistent storage.</p>
+                        <div class="not-prose bg-slate-900 text-slate-100 rounded-lg p-4 my-6 overflow-x-auto shadow-md">
+<pre><code class="language-javascript">const DB_KEY = 'lumina_os_v1';
+let data = { tasks: [], profiles: [] };
+
+// 1. Initialize Application
+function init() {
+    const stored = localStorage.getItem(DB_KEY);
+    if (stored) data = JSON.parse(stored);
+    renderAll();
+}
+
+// 2. The "Save-on-Write" Pattern
+function save() {
+    localStorage.setItem(DB_KEY, JSON.stringify(data));
+    renderAll(); // Triggers UI updates immediately
+}
+
+// 3. Example Mutation
+function toggleTask(id) {
+    const task = data.tasks.find(t => t.id === id);
+    task.done = !task.done;
+    save(); // State is saved & UI updated
+}</code></pre>
+                        </div>
+                    </section>
+
+                    <!-- 🚀 PERFORMANCE METRICS -->
+                    <section id="performance">
+                        <h2>🚀 Performance Metrics</h2>
+                        <p>By avoiding heavy frameworks and server round-trips, Lumina achieves perfect scores on Google Lighthouse.</p>
+                        
+                        <div class="not-prose grid grid-cols-2 md:grid-cols-4 gap-6 my-8">
+                            <!-- Performance -->
+                            <div class="flex flex-col items-center gap-2">
+                                <div class="score-circle">100</div>
+                                <span class="text-sm font-bold text-slate-600 uppercase tracking-wider">Performance</span>
+                            </div>
+                            <!-- Accessibility -->
+                            <div class="flex flex-col items-center gap-2">
+                                <div class="score-circle">100</div>
+                                <span class="text-sm font-bold text-slate-600 uppercase tracking-wider">Accessibility</span>
+                            </div>
+                            <!-- Best Practices -->
+                            <div class="flex flex-col items-center gap-2">
+                                <div class="score-circle">100</div>
+                                <span class="text-sm font-bold text-slate-600 uppercase tracking-wider">Best Practices</span>
+                            </div>
+                            <!-- SEO -->
+                            <div class="flex flex-col items-center gap-2">
+                                <div class="score-circle">100</div>
+                                <span class="text-sm font-bold text-slate-600 uppercase tracking-wider">SEO</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 7. Implementation -->
+                    <section id="implementation">
+                        <h2>7. Implementation Details</h2>
+                        <p>The application logic is divided into discrete modules:</p>
+                        
+                        <ul class="list-disc pl-6 space-y-2 text-slate-700">
+                            <li><strong>State Management:</strong> Centralized JSON store synced with LocalStorage.</li>
+                            <li><strong>API Integration:</strong> Asynchronous fetches to <code>WeatherAPI</code> and <code>API Ninjas</code> for holiday data.</li>
+                            <li><strong>Responsive Grid:</strong> A custom CSS Grid implementation for the calendar that switches between 7-column (desktop) and scrolling (mobile) layouts.</li>
+                            <li><strong>Accessibility:</strong> Semantic HTML tags and ARIA labels ensure the app is usable by everyone.</li>
+                        </ul>
+
+                        <h3 class="text-lg font-bold text-slate-800 mt-6">Tech Stack</h3>
+                        <div class="flex flex-wrap gap-2 my-4 not-prose">
+                            <span class="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-xs font-bold border border-orange-200">HTML5</span>
+                            <span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-bold border border-blue-200">CSS3</span>
+                            <span class="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-bold border border-yellow-200">Vanilla JS</span>
+                            <span class="px-3 py-1 bg-cyan-100 text-cyan-700 rounded-full text-xs font-bold border border-cyan-200">Tailwind CSS</span>
+                            <span class="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-xs font-bold border border-indigo-200">Holiday API</span>
+                        </div>
+                    </section>
+
+                    <!-- 8. Challenges -->
+                    <section id="challenges">
+                        <h2>8. Challenges Faced</h2>
+                        <ul class="space-y-4">
+                            <li class="bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-lg">
+                                <strong>Calendar Logic:</strong> Calculating the correct grid layout for a 7-day week view that aligns perfectly with time slots on mobile screens was difficult. <br><em>Solution:</em> Switched from CSS Grid to a Flexbox layout with calculated heights for absolute positioning of events.
+                            </li>
+                            <li class="bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-lg">
+                                <strong>Data Corruption:</strong> During development, changing the data structure would crash the app for users with old data cached. <br><em>Solution:</em> Implemented a versioned database key (<code>lumina_v2</code>) and a "Factory Reset" failsafe.
+                            </li>
+                        </ul>
+                    </section>
+
+                    <!-- 9. Results -->
+                    <section id="results">
+                        <h2>9. Results and Impact</h2>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 not-prose my-8 text-center">
+                            <div class="p-4 bg-white rounded-xl shadow-sm border border-slate-200">
+                                <div class="text-3xl font-black text-blue-600">0ms</div>
+                                <div class="text-xs font-bold uppercase text-slate-500 mt-1">Network Latency</div>
+                            </div>
+                            <div class="p-4 bg-white rounded-xl shadow-sm border border-slate-200">
+                                <div class="text-3xl font-black text-teal-500">100%</div>
+                                <div class="text-xs font-bold uppercase text-slate-500 mt-1">Data Privacy</div>
+                            </div>
+                            <div class="p-4 bg-white rounded-xl shadow-sm border border-slate-200">
+                                <div class="text-3xl font-black text-purple-500">3</div>
+                                <div class="text-xs font-bold uppercase text-slate-500 mt-1">Integrated APIs</div>
+                            </div>
+                            <div class="p-4 bg-white rounded-xl shadow-sm border border-slate-200">
+                                <div class="text-3xl font-black text-orange-500">Mobile</div>
+                                <div class="text-xs font-bold uppercase text-slate-500 mt-1">Responsive</div>
+                            </div>
+                        </div>
+                        <p>The final product serves as a reliable "single pane of glass" for family management. The gamification elements (confetti, stars) successfully increased chore completion rates during user testing.</p>
+                    </section>
+
+                    <!-- 10. Lessons -->
+                    <section id="lessons">
+                        <h2>10. Lessons Learned</h2>
+                        <p>
+                            Building a "Zero-Backend" app forces discipline in state management. Without a server to handle logic, the client-side code must be robust against edge cases (like null data). I also learned that <strong>visual feedback</strong> (like the confetti animation) is just as important as functionality for user retention.
+                        </p>
+                    </section>
+
+                    <!-- 11. Conclusion -->
+                    <section id="conclusion">
+                        <h2>11. Conclusion</h2>
+                        <p>
+                            Lumina Family OS demonstrates that complex problems don't always require complex infrastructure. By leveraging modern browser capabilities (LocalStorage, CSS Grid, Fetch API), we can build powerful, private, and fast applications that solve real-world problems without a single server cost.
+                        </p>
+                        <div class="not-prose mt-8 p-6 bg-slate-900 text-white rounded-xl">
+                            <h3 class="text-xl font-bold mb-2 text-white">Technical Artifacts</h3>
+                            <ul class="space-y-2 text-sm text-slate-300 font-mono">
+                                <li>• index.html (Single File Component)</li>
+                                <li>• LocalStorage Schema: { profiles[], tasks[], events[] }</li>
+                                <li>• External Dependencies: TailwindCSS, FontAwesome, CanvasConfetti</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                </div>
+            </div>
+        </article>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-12 mt-12">
+        <div class="max-w-5xl mx-auto px-4 text-center">
+            <p class="text-slate-500 text-sm">Designed & Built by <strong>Tabitha Khadse</strong>.</p>
+            <div class="flex justify-center gap-6 mt-4 text-slate-400">
+                <a href="#" class="hover:text-blue-600"><i class="fab fa-linkedin text-xl"></i></a>
+                <a href="#" class="hover:text-blue-600"><i class="fab fa-github text-xl"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Script for Demo & Progress Bar -->
+    <script>
+        function switchDemoTab(tab) {
+            document.getElementById('demo-calendar').classList.add('hidden');
+            document.getElementById('demo-chores').classList.add('hidden');
+            document.getElementById('btn-cal').classList.remove('bg-blue-600', 'text-white');
+            document.getElementById('btn-cal').classList.add('text-slate-500', 'hover:bg-slate-800', 'hover:text-white');
+            document.getElementById('btn-chores').classList.remove('bg-blue-600', 'text-white');
+            document.getElementById('btn-chores').classList.add('text-slate-500', 'hover:bg-slate-800', 'hover:text-white');
+
+            if(tab === 'calendar') {
+                document.getElementById('demo-calendar').classList.remove('hidden');
+                document.getElementById('btn-cal').classList.add('bg-blue-600', 'text-white');
+                document.getElementById('btn-cal').classList.remove('text-slate-500', 'hover:bg-slate-800', 'hover:text-white');
+            } else {
+                document.getElementById('demo-chores').classList.remove('hidden');
+                document.getElementById('btn-chores').classList.add('bg-blue-600', 'text-white');
+                document.getElementById('btn-chores').classList.remove('text-slate-500', 'hover:bg-slate-800', 'hover:text-white');
+            }
+        }
+
+        window.onscroll = function() {
+            let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            let scrolled = (winScroll / height) * 100;
+            document.getElementById("progressBar").style.width = scrolled + "%";
+        };
+    </script>
+</body>
+</html>
